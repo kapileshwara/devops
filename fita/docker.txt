@@ -1,0 +1,153 @@
+docker ps
+docker image ls
+docker image inspect imagename
+docker image rm imagename
+docker ps (show running contianers)
+docekr ps -a (show all contianers)
+docker run imagename (foreground process mode)
+docekr run -d --name kapiles imagename  (backgroud / detach mode)
+docker stats (cpu utilization)
+docker inspect dockerid/docekername
+curl ip:port (toaccess containers) (access via command line)
+docker logs containerid/docker name
+docker stop containerid
+docker start containerid
+docker restart containerid
+docker kill containerid (forcefull shutdown)
+docker rm containerid (romove the shutdown container / cant remove running container)
+docker rm containerid --force (remove running contianer forcefully)
+docker run -d -P imagename (port forwading to random port)
+docker run -d -p 9080:8080 imagename (port forwading with specific port)
+docker exec -it containerid /bin/bash
+docker exec containerid command
+changes in container and cmmit
+---------------------------------
+docker commit -m "msg" containerid image:name
+docker rm -f  'docker ps -qa' //delete all containers
+docker image prune -a // delete all images
+docker logs containerid
+
+docker build --file filename --tag sampleapp:v2 /root or .
+
+ubuntu image
+nginx/apache install
+copy text
+run
+
+
+FROM  ubuntu:20.04
+RUN apt-get update && apt-get install -y apache2
+RUN mkdir
+COPY index.html /var/www/html/index.html
+EXPOSE 9099
+CMD ["executable", "arg1"] 
+CMD ["/opt/tomcat/bin/catalin.sh", "run"]
+ENTRYPOINT
+example image:
+# Use Ubuntu 24.04 as base image
+FROM ubuntu:24.04
+
+# Avoid interactive prompts during package install
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Update packages and install Apache
+RUN apt-get update && \
+    apt-get install -y apache2 && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy index.html from local directory to Apache web root
+COPY index.html /var/www/html/index.html
+
+# Expose port 80
+EXPOSE 80
+
+# Start Apache in foreground
+CMD ["apachectl", "-D", "FOREGROUND"]
+
+
+
+docker login
+docker volume create vloumename
+docker volume ls
+docker volume inspect volumename
+docker run -d -P --mount type=volume,source=volumename,target=/usr/loca/tomcat/logs imagename
+check under /var/lib/docker/volumes/volumename/_data
+customised path
+docker run -d -P --mount type=bind,source=/home/ubuntu/demo,target=/usr/loca/tomcat/logs imagename
+docker run -d -P --volume /foldername:/usr/local/tocat/logs imagename
+
+docker-compose -f filename up -d 
+docker-compose -f filename up --scale myapp=4 --scale mydb=2 -d
+docker-compose -f filename down
+
+dockercompose file:
+--------------------------
+volumes:
+  nginxconf: #docker volume create
+  mysqllog:
+services:
+  myapp: #any value of the serice
+    image: nginx:latest
+    ports:
+      - 80
+    deploy:
+      replicas: 3
+    volumes:
+      - nginxconf:/usr/share/nginx/html
+  mydb: #any value of the serice
+    image: mongo
+    ports:
+      - 27017
+    deploy:
+      replicas: 2
+    volumes:
+      - mysqllog:/var/lib/mysql
+
+
+docker info
+docker swarm init
+docker node ls
+docker stack deploy -c compose.yml myappservice
+docker service ls
+docker service ps servicename
+docker stack ls
+docker stack rm servicename
+docker stack services servicename
+docker stack ps servicename
+docker service create --name myapp --replicas 6 -p 9090:3000 lerndevops/samples:pyapp-v1
+docker service scale myapp=10
+docker service scale myapp=3
+
+docker-compose -v
+docker -v
+
+volumes:
+  nginxconf: #docker volume create
+  mysqllog:
+services:
+  myapp: #any value of the serice
+    image: nginx:latest
+    ports:
+      - 80
+    volumes:
+      - nginxconf:/var/log/nginx
+      - /nginxlog:/var/log/nginx
+  mydb: #any value of the serice
+    image: mongo
+    ports:
+      - 27017
+    volumes:
+      - mysqllog:/var/lib/mysql
+
+
+
+
+
+
+
+
+
+
+
+yWXBX.6%voo6(NQY=NGTCQMlCDg77Owc

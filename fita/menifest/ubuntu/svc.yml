@@ -1,0 +1,13 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: appsvc
+  namespace: default
+  #labels #are optional
+spec:
+  type: ClusterIP # it is an internam virtual load balancer that can forward the rquest into a backend pods
+  selector:
+    run: webpod
+  ports:
+    - port : 80 ## this is the virtual lb port
+      targetPort: 80 ## this is the port inside the cont where application listening

@@ -1,0 +1,186 @@
+
+
+  sudo apt update
+  sudo apt install software-properties-common -y
+  sudo add-apt-repository --yes --update ppa:ansible/ansible
+  sudo apt install ansible -y
+  ansible --version
+  vi hosts
+  chmod 600 test.pem
+  ansible all --inventory hosts -m ping -u ubuntu --private-key test.pem
+
+if password
+ansible --inventory /etc/ansible/hosts all -m ping -u ubuntu --ask-pass
+
+if different passwor & key
+[webserver]
+server1 ansible_host=13.232.142.156 ansible_user=ubuntu ansible_ssh_private_key_file=/etc/ansible/test.pem
+server1 ansible_host=3.110.123.215 ansible_user=ubuntu ansible_ssh_pass=Sheie4263
+ 
+for password
+ansible_ssh_password
+
+ ansible all -m ping -i /etc/ansible/hosts
+ ansible server1 -m ping -i /etc/ansible/hosts
+
+ ansible all -m shell -a "df -h /"  -i /etc/ansible/hosts
+ ansible all -m shell -a "hostname"  -i /etc/ansible/hosts
+ ansible all -m shell -a "mkdir /tmp/naresh"  -i /etc/ansible/hosts
+ansible all -m copy -a "src=/etc/ansible/ansible.cfg dest=/tmp"  -i /etc/ansible/hosts
+ ansible all -m shell -a "ls -l /tmp"  -i /etc/ansible/hosts
+ansible all -m file -a "path=/tmp state=directory"  -i /etc/ansible/hosts
+ansible all -m file -a "path=/tmp state=touch"  -i /etc/ansible/hosts
+ad-hoc commands
+its item potenty
+
+ansible-doc file
+ansible-doc -l
+
+ansible all -m file -a "path=/tmp state=touch"  -i /etc/ansible/hosts --limit ip
+
+yaml
+========
+abc.yaml or abc.yml --- yml aint markup lang
+one basic rule : indetation / spaces
+dont use tab, only spacebar
+yaml is space sensitive/ case sensitive
+all data in yaml we write as kay value pairs
+key: value
+=================
+3 data strutures
+
+scalars:
+name: kapiles
+a: 3
+b: 4.5
+c: true
+
+dict / map
+laptop: 
+  brand: apple
+  cpu: 8
+  ram: 16
+
+array/ list
+- bmw
+- audi
+- skoda
+===============================
+========================================
+cars:
+ - bmw:
+      color: red
+      model: sadan
+      engine: 2L
+ - audi:
+      color:
+        - red
+        - yello
+        - while
+      model:
+        - sadan
+        - xuv
+- skoda
+=========================================
+ansible playbook:
+----------------------
+TASK- any change that we perform with pre defined ansible module is called as a task in ansible terminalogy
+      ex: copy a file using copy module is a single task/change
+            create a directory using file module is a single taks/change
+
+PlAY - set/serious of taskd that we can perform on group of servers
+            we can get group of servers from inventory file  (ex: dev/qa --all)
+
+PlAYBOOK --- list of plays
+=========================================
+in any yaml 100% of the time keys are pre defines by technology (ansible)
+90% of the teime you write the values to key accordingly
+10% of the chances where you might see both key & value are pre defined
+==========================================
+vi myplaybook.yml
+---
+- name: play1
+  hosts: dev ## this is the gtorup name from the inventory you will use while execution
+  tasks:
+    - name: task1 - copy a file
+      copy: 
+        src: /etc/hosts # the source is always the controller
+        dest: /tmp # dest is always the target servers
+    -name : taks2 - create a file
+      file:
+        path: /tmp/now.tct
+        state: touch  # here both key &value are prefined
+- name: play2
+  hosts: dev1 ## this is the gtorup name from the inventory you will use while execution
+  tasks:
+    - name: task1 - copy a file
+      copy: 
+        src: /etc/resolv.conf # the source is always the controller
+        dest: /tmp # dest is always the target servers
+    -name : taks2 - create a file
+      file:
+        path: /tmp/today.txt
+        state: touch  # here both key &value are prefined
+==============================================
+ ansible-playbook -i hosts playbook.yml
+
+- name: play1
+  hosts: dev
+  tasks:
+    - name: copyfile
+     copy:
+       src: /etc/hosts
+       dest: /tmp
+    - name: create a file
+     file:
+       path: /tmp/today
+       state: touch
+    -name : listof  file
+     shell:
+Finwallet#4114
+
+---------------------------------------------------------------
+- name: understating variables
+  hosts: all
+  #become: yes
+  vars:
+     name: kapiles
+     a: 5
+     action: install
+  tasks:
+     - name: print a msg
+       debug: 
+          msg: hi there , how are you
+     - name: print the value of a variable
+        debug:
+           var: a
+     - name: print msg and vlaue
+        debug:
+           msg: " the value of a is: {{ a }}"
+     - name: print the value of abc
+        debug: 
+            msg: "the value of username is : {{ abc }}"   
+
+ansible-playbook  -i host vars.yml --extra-vars "abc=35" 
+=========================================
+- name: install vi editor
+  hosts: qa
+  become: yes
+  vars_file: 
+  tasks:
+  - name: install vi
+     apt:
+       name: vim
+       state: "{{action}}"
+
+ansible-playbook  -i host vars.yml --extra-vars "action=present"
+----------------------------------------------------
+ansible-galaxy install apache
+- name: install apache
+  hosts: qa
+  become: yes
+  roles:
+    - apache
+
+
+

@@ -1,0 +1,9 @@
+kind: Secret
+apiVersion: v1
+metadata:
+  name: devdbsecrets
+  namespace: default
+data: 
+  dbsuer: "aGVsbG8K"
+  dbuser_password: "VXNqY2VqbHNsCg=="
+

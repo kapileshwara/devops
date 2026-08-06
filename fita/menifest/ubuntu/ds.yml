@@ -1,0 +1,21 @@
+kind: DaemonSet
+apiVersion: apps/v1
+metadata:
+  name: ds1
+  namespace: default
+  #labels: #are optional
+spec:
+  selector: 
+    matchLabels:
+      app: log
+  template:
+    metadata:
+      labels:
+        app: log
+    spec:
+      containers:
+        - name: cont1
+          image: tomcat
+          ports:
+          - name: http
+            containerPort: 8080

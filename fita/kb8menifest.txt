@@ -1,0 +1,449 @@
+kubectl get pod --show-labels
+
+kubectl run podx --image=nginx:latest
+--------------------------------------------------------
+kind:
+apiVersion:
+metadata:
+spec:
+
+--------------------------------------------------------
+
+kind: Pod / Namespace # kubectl api-resources
+apiversion: v1
+metadata:
+  name: podnginx
+  namespace: teama
+  labels:   # are mandatory
+     app: ms1  ## here both key & value are your choice
+     env: dev
+     role: frontend
+spec:
+  containers:
+     - name: tcont
+       image: tomcat:latest
+       ports: 
+          - name: http
+            containerPort: 80  # this is the port inside the conatiner
+          - name: https
+            containerPort: 443
+
+kubectl apply -f multi.yml
+------------------------------------------------------
+
+kind: Pod / Namespace # kubectl api-resources
+apiversion: v1
+metadata:
+  name: multipod
+  namespace: teama
+  labels:   # are mandatory
+     app: ms1  ## here both key & value are your choice
+     env: dev
+     role: frontend
+spec:
+   restartPolicy: Always # Never
+  containers:
+     - name: tcont
+       image: tomcat:latest
+       ports: 
+          - name: http
+            containerPort: 80  # this is the port inside the conatiner
+          - name: https
+            containerPort: 443
+     - name: ncont
+       image: nginx:latest
+       ports: 
+          - name: http
+            containerPort: 80  # this is the port inside the conatiner
+     - name: ucont
+       image: ubuntu
+       command: ["bash", "-c", "sleep 600"]
+
+=-----------------------------------------
+ kubectl describe pod multipod
+kubectl logs mutli-cont -c containername
+kubectl exec -it podname -c containername -- /bin/bash
+
+
+------------------------------------------------------
+
+kind: ReplicaSet
+apiVersion: apps/v1
+metadata:
+  name: myapp
+  namespace: default
+  #lables: #are optional
+spec:
+  replicas: 4 #if we do not write the replicas the controller create one pod by default
+  selector: 
+     matchLabels:
+         run: webpod
+  template:  ## this describe pod definition (metadata & spec)
+     metadata:
+        #name: multipod  # kube /rs will  generate a random unique name for each it creates
+        #namespace: teama
+        labels:   # are mandatory
+           #app: ms1  ## here both key & value are your choice
+           run: webpod  ## need to give same name above
+     spec:
+       restartPolicy: Always # Never
+       containers:
+          - name: tcont
+              image: tomcat:latest
+              ports: 
+              - name: http
+                 containerPort: 80  # this is the port inside the conatiner
+              - name: https
+                containerPort: 443
+         - name: ncont
+              image: nginx:latest
+              ports: 
+               - name: http
+                 containerPort: 80  # this is the port inside the conatiner
+         - name: ucont
+               image: ubuntu
+               command: ["bash", "-c", "sleep 600"]
+
+
+kubectl get replicaset -o wide
+kubectl get pods --show-labels -o wide
+kubectl delete pod webpod
+kubectl get replicaset -o wide
+kubectl scale replicaset myapp --replicas 6
+kubectl get pods --show-labels -o wide
+kubectl get replicaset -o wide
+kubectl scale replicaset myapp --replicas 2
+
+
+====================================================
+kind: Daemonset
+apiVersion: apps/v1
+metadata:
+    name: ds1
+    namespace: default
+    #labels: #are optional
+spec:
+   selector: 
+      matchLables:
+         app: log
+    template:
+      metadata:
+          labels:
+              app: log
+       spec:
+          containers:
+             - name: cont1
+                image: tomcat
+                ports:
+                   - name: http
+                      containerPort: 8080
+
+
+kubectl get daemonset -o wide
+kubectl get ds -o wide
+kubectl get pods --show-labels -o wide
+
+===============================================
+
+kind: Service
+apiVersion: v1
+metadata:
+  name: appsvc
+  namespace: default
+  #labels #are optional
+spec:
+  type: ClusterIP # it is an internam virtual load balancer that can forward the rquest into a backend pods
+  selector:
+    run: webpod
+  ports:
+     - port : 80 ## this is the virtual lb port
+        targetPort: 80 ## this is the port inside the cont where application listening     
+
+kubectl get services -o wide
+kubectl get pods -o wide --show-labels
+kubectl describe service appsvc
+====================================
+kind: Service
+apiVersion: v1
+metadata:
+  name: npsvc
+  namespace: default
+  #labels #are optional
+spec:
+  type: NodePort # will create a host/nodeport on every node in the cluster & also creates an internal virtual load balancer
+                          # (clusterIP) that can forward the request into a backend  pod(s)
+  selector:
+    run: webpod
+  ports:
+     - port : 80 ## this is the virtual lb port
+       targetPort: 80 ## this is the port inside the cont where application listening  
+       #nodePort: 34567  
+
+ kubectl get services -o wide
+ kubectl describe service npsvc
+---------------------------------------------------
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: mydeploy
+  namespace: default
+  #lables: #are optional
+spec:
+  replicas: 4 #if we do not write the replicas the controller create one pod by default
+  minReadySeconds: 45 #wait for 45 sec before  going to deploy next pod
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+       maxUnavailable: 1
+       maxSurge: 2   #max number of pods to run for the deployment
+ selector:
+     matchLabels:
+         run: webpod
+  template:  ## this describe pod definition (metadata & spec)
+     metadata:
+        #name: multipod  # kube /rs will  generate a random unique name for each it creates
+        #namespace: teama
+        labels:   # are mandatory
+           #app: ms1  ## here both key & value are your choice
+           run: webpod  ## need to give same name above
+     spec:
+       restartPolicy: Always # Never
+       containers:
+          - name: ncont
+            image: nginx:latest
+            ports:
+            - name: http
+              containerPort: 80  # this is the port inside the conatiner
+
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: npsvc
+  namespace: default
+  #labels #are optional
+spec:
+  type: NodePort # will create a host/nodeport on every node in the cluster & also creates an internal virtual load balancer
+                          # (clusterIP) that can forward the request into a backend  pod(s)
+  selector:
+    run: webpod
+  ports:
+     - port : 80 ## this is the virtual lb port
+       targetPort: 80 ## this is the port inside the cont where application listening  
+       #nodePort: 34567  
+
+kubectl get deployment -o wide
+kubectl scale deployment kubeserve --replicas 5
+kubectl get rs -o wide
+
+watch kubectl get rs -o wide
+while true; do curl  13.233.195.151:30243; sleep 1; done;
+
+kubectl rollout status deployment kubeserve
+kubectl get deployment
+kubectl rollout pause deployment kubeserve
+kubectl rollout resume deployment kubeserve
+kubectl rollout undo deployment kubeserve
+kubectl rollout history deployment kubeserve
+kubectl rollout undo deployment kubeserve --to-revision 1
+----------------------------------------------------------------
+
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: mydeploy
+  namespace: default
+  #lables: #are optional
+spec:
+  replicas: 4 #if we do not write the replicas the controller create one pod by default
+  minReadySeconds: 45 #wait for 45 sec before  going to deploy next pod
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+       maxUnavailable: 1
+       maxSurge: 2   #max number of pods to run for the deployment
+ selector:
+     matchLabels:
+         run: webpod
+  template:  ## this describe pod definition (metadata & spec)
+     metadata:
+        #name: multipod  # kube /rs will  generate a random unique name for each it creates
+        #namespace: teama
+        labels:   # are mandatory
+           #app: ms1  ## here both key & value are your choice
+           run: webpod  ## need to give same name above
+     spec:
+       restartPolicy: Always # Never
+       containers:
+          - name: ncont
+            image: nginx:latest
+            ports:
+            - name: http
+              containerPort: 80  # this is the port inside the conatiner
+            resources:
+               requests:  ## the min amount of resources(cpu/mem) that are guranteed for the cont
+                 memory: 128M
+                 cpu: 20m # 1core cpu on a node = 1000 milli cpu
+               limits:  # the amount max resources that a cont can take from the node where it runs
+                 memory: 512M
+                 cpu: 50m
+
+kubectl describe pod myapp-------
+
+-------------------------------------------------------------------------------------------------------
+
+persistant volumes:
+
+kind: PersistantVolume
+apiVersion: v1
+metadata:
+  name: pvhp
+  lables:
+    type: local
+spec:
+  storageClassName: Manual
+  hostpath:
+    path: /appdata
+  capacity:
+     storage: 3Gi
+  accessModes:
+     - ReadWriteOnce ## only one node can read or write the data to the volume -- ReadyWriteMany / ReadonlyMany
+
+kubectl get pv
+
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: app1-pvc
+spec:
+  storageClassName: manual
+  volumeName: pvhp
+  resources:
+    requests:
+      storage: 3Gi
+  accessModes:
+      - ReadWriteOnce
+
+kubectl get pv
+keubectl get pvc
+
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: mydeploy
+  namespace: default
+  #lables: #are optional
+spec:
+  replicas: 4 #if we do not write the replicas the controller create one pod by default
+  minReadySeconds: 45 #wait for 45 sec before  going to deploy next pod
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+       maxUnavailable: 1
+       maxSurge: 2   #max number of pods to run for the deployment
+ selector:
+     matchLabels:
+         run: webpod
+  template:  ## this describe pod definition (metadata & spec)
+     metadata:
+        #name: multipod  # kube /rs will  generate a random unique name for each it creates
+        #namespace: teama
+        labels:   # are mandatory
+           #app: ms1  ## here both key & value are your choice
+           run: webpod  ## need to give same name above
+     spec:
+       restartPolicy: Always # Never
+       volumes:
+          - name: appdatavol
+             persistentVolumeClaim:
+                claimName: app1-pvc
+       containers:
+          - name: ncont
+            image: nginx:latest
+            ports:
+            - name: http
+              containerPort: 80  # this is the port inside the conatiner
+            resources:
+               requests:  ## the min amount of resources(cpu/mem) that are guranteed for the cont
+                 memory: 128M
+                 cpu: 20m # 1core cpu on a node = 1000 milli cpu
+               limits:  # the amount max resources that a cont can take from the node where it runs
+                 memory: 512M
+                 cpu: 50m
+              volumeMounts:
+                 - name: appdatavol
+                    mountPath: /usr/local/tomcat/logs
+
+
+kubectl get pods -o wide
+-------------------------------------------
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name: devdbconfig
+  namespace: default
+data: 
+  DBHOST: ""
+  DBPORT: '''
+  DBNAME: ""
+  DBURL: ""
+
+kubectl get configmap
+kubectl describe configmap devdbconfig
+
+kubectl create configmap filecm --from-file=pv.yml --from-file= /etc/host
+
+kubectl get configmap
+kubectl describe configmap
+
+volumes:
+  - name: cmvol
+    configMap:   #persistentVolumeClaim:
+      name: filecm
+
+volumeMounts:
+   - name: cmvol
+     mountPath: /appconfig
+
+-------------------------------------------------
+echo name | base 64
+
+kind: secret
+apiVersion: v1
+metadata:
+  name: devdbsecrets
+  namespace: default
+data: 
+  dbsuer: ""
+  dbuser_password: ""
+
+kubectl get secrets
+kubectl describe secret devdbsecrets
+
+- name: secvol
+   secret: #configMap:   #persistentVolumeClaim:
+      secretName: devdbsecrets
+
+volumeMounts:
+   - name: secvol
+     mountPath: /dbconfig
+
+---------------------------------
+Chart.yaml
+templates folder
+
+apiVersion: v2
+version: "1.0"
+name: demoapp
+appVersion: "1.2.0"
+description: "A helm chart for demoapp"
+
+helm list
+heml install demoapp mychart/
+helm list
+helm uninstall demoapp
+helm search hub name
+
+
+
+

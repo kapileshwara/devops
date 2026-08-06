@@ -1,0 +1,27 @@
+access.tf
+
+provider "aws"{
+access_key = ""
+secret_key = ""
+region = "ap-south-1"
+}
+terraform init
+terraform plan
+terraform apply
+terraform destroy
+terraform state list
+terraform state show id
+terraform destroy -target
+
+ec2.tf
+resource "aws_instance" "devinstance"{
+     count = "3"
+     ami = "ami-019715e0d74f695be"
+     instance_type = "t2.micro"
+
+
+}
+
+resource "aws_instance" demoinstance{
+}
+

@@ -1,0 +1,48 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: kubeserve
+  namespace: default
+  #lables: #are optional
+spec:
+  replicas: 10 #if we do not write the replicas the controller create one pod by default
+  minReadySeconds: 45 #wait for 45 sec before  going to deploy next pod
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 2   #max number of pods to run for the deployment
+  selector:
+    matchLabels:
+      app: kubeserve
+  template:  ## this describe pod definition (metadata & spec)
+    metadata:
+      #name: multipod  # kube /rs will  generate a random unique name for each it creates
+      #namespace: teama
+      labels:   # are mandatory
+        #app: ms1  ## here both key & value are your choice
+        app: kubeserve  ## need to give same name above
+    spec:
+      containers:
+        - name: app
+          image: leaddevops/kubeserve:v3
+          ports:
+          - name: http
+            containerPort: 80  # this is the port inside the conatiner
+
+---
+kind: Service
+apiVersion: v1
+metadata:
+  name: kubeserve-svc
+  namespace: default
+  #labels #are optional
+spec:
+  type: NodePort # will create a host/nodeport on every node in the cluster & also creates an internal virtual load balancer
+                          # (clusterIP) that can forward the request into a backend  pod(s)
+  selector:
+    app: kubeserve
+  ports:
+     - port : 80 ## this is the virtual lb port
+       targetPort: 80 ## this is the port inside the cont where application listening  
+       #nodePort: 34567  

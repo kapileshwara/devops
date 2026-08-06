@@ -1,0 +1,17 @@
+pass.yml
+
+username: kapiles
+password: eijcneceoijc
+
+ansible-vault encrypt pass.yml
+
+home.yml
+vars_file: /home/ansible/pass.yml
+
+
+ansible-playbook -i hotst home.yml --ask-vault-password
+password: 
+
+
+
+

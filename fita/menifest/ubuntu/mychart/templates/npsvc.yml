@@ -1,0 +1,15 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: npsvc
+  namespace: default
+  #labels #are optional
+spec:
+  type: NodePort # will create a host/nodeport on every node in the cluster & also creates an internal virtual load balancer
+                          # (clusterIP) that can forward the request into a backend  pod(s)
+  selector:
+    run: webpod
+  ports:
+    - port : 80 ## this is the virtual lb port
+      targetPort: 80 ## this is the port inside the cont where application listening  
+       #nodePort: 34567  

@@ -1,0 +1,14 @@
+kind: PersistentVolume
+apiVersion: v1
+metadata:
+  name: pvhp2
+  labels:
+    type: local
+spec:
+  storageClassName: manual
+  hostPath:
+    path: /appdata2
+  capacity:
+    storage: 3Gi
+  accessModes:
+    - ReadWriteOnce #only one node can read or write the data to the volume --RadWriteMany / ReadonlyMany

@@ -1,0 +1,12 @@
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: app1-pvc2
+spec:
+  storageClassName: manual
+  volumeName: pvhp2
+  resources:
+    requests:
+      storage: 3Gi
+  accessModes:
+      - ReadWriteOnce

@@ -1,0 +1,26 @@
+kind: ReplicaSet
+apiVersion: apps/v1
+metadata:
+  name: myapp
+  namespace: default
+  #lables: #are optional
+spec:
+  replicas: 4 #if we do not write the replicas the controller create one pod by default
+  selector: 
+     matchLabels:
+         run: webpod
+  template:  ## this describe pod definition (metadata & spec)
+     metadata:
+        #name: multipod  # kube /rs will  generate a random unique name for each it creates
+        #namespace: teama
+        labels:   # are mandatory
+           #app: ms1  ## here both key & value are your choice
+           run: webpod  ## need to give same name above
+     spec:
+       restartPolicy: Always # Never
+       containers:
+          - name: ncont
+            image: nginx:latest
+            ports: 
+            - name: http
+              containerPort: 80  # this is the port inside the conatiner

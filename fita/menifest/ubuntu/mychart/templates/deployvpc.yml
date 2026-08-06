@@ -1,0 +1,41 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: app1
+  namespace: default
+  #lables: #are optional
+spec:
+  replicas: 2 #if we do not write the replicas the controller create one pod by default
+  minReadySeconds: 45 #wait for 45 sec before  going to deploy next pod
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 2   #max number of pods to run for the deployment
+  selector:
+    matchLabels:
+      app: kubeserve
+  template:  ## this describe pod definition (metadata & spec)
+    metadata:
+      #name: multipod  # kube /rs will  generate a random unique name for each it creates
+      #namespace: teama
+      labels:   # are mandatory
+        #app: ms1  ## here both key & value are your choice
+        app: kubeserve  ## need to give same name above
+    spec:
+      volumes:
+        - name: appdatavol1
+          persistentVolumeClaim:
+            claimName: app1-pvc1
+        - name: secvol
+          secret: #configMap:   #persistentVolumeClaim:
+            secretName: devdbsecrets1
+      containers:
+        - name: app
+          image: tomcat
+          ports:
+          - name: http
+            containerPort: 8080  # this is the port inside the conatiner
+          volumeMounts:
+            - name: secvol
+              mountPath: /dbconfig
